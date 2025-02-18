@@ -301,7 +301,7 @@ dnf install -y httpd wget php-fpm php-mysqli php-json php php-devel
 dnf install -y mariadb105-server
 
 # Clone source code from repository
-git clone https://github.com/phuocan803/awschallenge2025.git /tmp/awschallenge 
+git clone https://github.com/phuocan803/aws-challenge-2025.git /tmp/awschallenge 
 cp -r /tmp/awschallenge/websever-ec2/* /var/www/html/
 
 # Start Apache
@@ -674,7 +674,7 @@ Despite some challenges like incomplete VPN configuration, this solution provide
 
 **📚 Main References:**
 
-- [GitHub Repository](https://github.com/phuocan803/awschallenge2025)
+- [GitHub Repository](https://github.com/phuocan803/aws-challenge-2025)
 - AWS Academy Cloud Foundations
 - Hoanglinhdigital – AWS Cloud for Beginner  
 - AWS Official Documentation
@@ -689,7 +689,7 @@ Despite some challenges like incomplete VPN configuration, this solution provide
 
 ## 📧 Contact
 
-- **Repository**: [awschallenge2025](https://github.com/phuocan803/awschallenge2025)
+- **Repository**: [aws-challenge-2025](https://github.com/phuocan803/aws-challenge-2025)
 - **Owner**: [@phuocan803](https://github.com/phuocan803)
 
 ---
