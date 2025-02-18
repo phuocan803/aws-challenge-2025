@@ -1,0 +1,9 @@
+s#!/bin/bash -ex
+yum update -y
+# This sample installs AWS CLIv2
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+./aws/install
+rm -rf awscliv2.zip
+rm -rf aws
+alias aws=/usr/local/bin/aws

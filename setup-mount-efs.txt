@@ -1,0 +1,24 @@
+sudo yum install -y amazon-efs-utils
+sudo yum install -y telnet
+sudo mkdir -p /mnt/efs
+sudo mount -t efs -o tls fs-05e7f55f7dd5a742a:/ /mnt/efs
+
+
+#!/bin/bash
+sudo yum update -y
+sudo yum install -y amazon-efs-utils telnet
+
+sudo mkdir -p /mnt/efs
+
+EFS_ID="fs-05e7f55f7dd5a742a"
+sudo mount -t efs -o tls $EFS_ID:/ /mnt/efs
+
+if mount | grep -q "/mnt/efs"; then
+    echo "EFS mounted successfully!" | sudo tee -a /var/log/user-data.log
+else
+    echo "EFS mount failed!" | sudo tee -a /var/log/user-data.log
+fi
+
+echo "$EFS_ID:/ /mnt/efs efs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
+
+echo "User Data script executed!" | sudo tee -a /var/log/user-data.log
