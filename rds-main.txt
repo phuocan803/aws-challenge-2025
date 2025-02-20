@@ -1,18 +1,8 @@
-endpoint:
+# AWS RDS Configuration Reference
 
-lab-db.ckhh8zhaxz31.us-east-1.rds.amazonaws.com
-
-DB instance identifier:
-main
-
-Master username:
-
-main
-
-Database:		
-
-lab
-
-Master password:
-
-lab-password
+Endpoint: lab-db.ckhh8zhaxz31.us-east-1.rds.amazonaws.com
+Port: 3306
+DB Instance Identifier: main
+Database Name: lab
+Master Username: main
+Master Password: lab-password
