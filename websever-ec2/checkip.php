@@ -2,7 +2,9 @@
 <html>
 
 <head>
-  <title>AWS Challenge 2025</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS Challenge 2025 - Check IP</title>
   <link href="css/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
 </head>
@@ -14,11 +16,9 @@
         <?php include('menu.php'); ?>
         <div class="jumbotron">
           <?php include('get-checkip-meta.php'); ?>
-          <h2>Check IP success!</h2>
+          <h2>Instance Network Address Verification</h2>
           <hr />
           <?php include('html-checkip.php'); ?>
-          <p>
-          </p>
         </div>
       </div>
     </div>
