@@ -1,697 +1,189 @@
 # AWS Challenge 2025
 
-## 📋 Project Description
+## Project Description
 
-**AWS Challenge 2025** is a hands-on project building a hybrid cloud solution for **UiTiOt Communications Company**. The project is designed as a real-world challenge within the AWS Cloud Training 2025 course, helping students solve actual enterprise problems.
+**AWS Challenge 2025** is a hands-on enterprise cloud architecture project designed for **UiTiOt Communications Company**. The project builds a high-availability, scalable hybrid cloud infrastructure integrating AWS Cloud services with an on-premises network model.
 
-### 🏯 Problem Context
+### Problem Context
 
-**UiTiOt's Current Challenges:**
+**UiTiOt's Legacy Infrastructure Challenges:**
 
-- **On-premises infrastructure** cannot handle increasing user traffic
-- **Difficult to scale** when demand increases, requiring manual expansion
-- **High hardware investment costs**, lack of flexible resource management
-- **High risk** during incidents, no automatic failover
-- **Lack of monitoring mechanisms** and automated alerting
+- **Capacity Constraints**: Legacy on-premises infrastructure cannot sustain traffic spikes during peak operational periods.
+- **Scaling Complexity**: Manual hardware provisioning introduces operational delays and increases downtime risk.
+- **High Operational Costs**: Substantial upfront capital expenditures without elastic resource usage.
+- **Single Point of Failure**: Lack of automated cross-AZ redundancy or failover mechanisms.
+- **Monitoring Gaps**: Absence of centralized metric collection, proactive health checks, and automated alert notifications.
 
-**Solution:** Migrate part of the system to **AWS Cloud** to create a **hybrid cloud** model with high availability, flexible scalability, and guaranteed data security.
+**Hybrid Cloud Solution:** Migrate core web services and databases to AWS Cloud using a Multi-AZ deployment model with EC2 Auto Scaling, Application Load Balancers, Multi-AZ Amazon RDS, and cross-AZ Amazon EFS storage, connected to the on-premise infrastructure via an IPSec Site-to-Site VPN.
 
-### 🎯 Project Objectives
+### Project Objectives
 
-**Primary Goals:**
+**Primary Technical Objectives:**
 
-- 🌐 **Build hybrid cloud system** combining AWS Cloud and on-premises
-- ⚡ **Optimize performance and availability** using EC2 Auto Scaling, ELB, RDS Multi-AZ, EFS
-- 🔒 **Ensure data security** and disaster recovery capabilities
-- 📊 **Automated monitoring and alerting** through CloudWatch and SNS
-- 🛠️ **Create scalable and manageable model** for future growth
-
-**Learning Objectives:**
-
-- Design and deploy multi-tier architecture on AWS
-- Practice with compute, storage, database, and networking services
-- Configure security and monitoring for production environment
-- Optimize costs and performance
-- Establish hybrid cloud with VPN connection
-
-## 📝 Requirements and Prerequisites
-
-### Prerequisites
-
-- **AWS Account**: Account with permissions to create EC2, RDS, VPC, EFS
-- **AWS CLI**: Version 2.x configured with appropriate IAM permissions
-- **Basic Knowledge**:
-  - Linux system administration
-  - Networking concepts (VPC, Subnets, Routing)
-  - Database fundamentals (MySQL/MariaDB)
-  - Web development (PHP, HTML, CSS)
-
-### Technical Specifications
-
-| Component | Specification | Configuration |
-|-----------|---------------|---------------|
-| **VPC Main (AZ-1a)** | Public: 10.0.0.0/24, Private: 10.0.1.0/24 | NAT Gateway, Web+RDS+EFS |
-| **VPC Main (AZ-1b)** | Public: 10.0.2.0/24, Private: 10.0.3.0/24 | Bastion Host, Auto Scaling Web+RDS+EFS |
-| **VPC Branch** | Public: 10.1.0.0/24, Private: 10.1.1.0/24 | us-east-1c, Management environment |
-| **VPC On-Premise** | 10.2.0.0/24 | Hybrid connectivity |
-| **EC2 Web Servers** | t3.micro | Amazon Linux 2023, Apache 2.4, PHP 8.x |
-| **EC2 Bastion Hosts** | t3.nano | SSH access, us-east-1b + us-east-1c |
-| **RDS Multi-AZ** | db.t3.micro | MySQL 8.0, Primary (1a) + Standby (1b) |
-| **EFS Cross-AZ** | Standard | Shared storage across all AZs |
-| **ALB** | Application LB | Internet-facing, target Auto Scaling Group |
-| **Auto Scaling Group** | 2-6 instances | Web servers in us-east-1b private subnet |
-| **VPC Peering** | - | VPC Main ↔ VPC Branch connection |
-| **VPN Site-to-Site** | IPSec | On-premise hybrid connectivity |
-
-### Estimated Costs
-
-> **Note**: Estimated costs for running lab 8-12 hours/day:
->
-> - EC2 instances: ~$15-25/month
-> - RDS Multi-AZ: ~$25-35/month  
-> - EFS: ~$5-10/month
-> - Data Transfer: ~$5-15/month
-> - **Total**: ~$50-85/month
-
-## 📁 Directory Structure
-
-```text
-awschallenge2025/
-├── images/                 # Architecture diagrams and documentation images
-├── websever-ec2/           # PHP web application source code
-│   ├── css/               # Bootstrap CSS and custom styles
-│   ├── js/                # JavaScript libraries (jQuery, Bootstrap)
-│   ├── img/               # Images and logos
-│   ├── fonts/             # Font icons (Glyphicons)
-│   ├── sql/               # Database schema and sample data
-│   └── *.php              # Main PHP files
-├── userdata-websever-ec2.txt    # Web server initialization script
-├── userdata-bastion-host-ec2.txt # Bastion host initialization script  
-├── setup-mount-efs.txt     # EFS mounting script
-├── setup-vpn.txt           # VPN connection configuration
-├── rds-main.txt            # RDS connection information
-└── enable-httpd-service.txt # Apache service enabling script
-```
-
-## 🏗️ System Architecture
-
-### Architecture Overview
-
-![AWS Challenge 2025 Architecture](images/aws-architecture-diagram.png)
-
-#### System Design
-
-**🏢 Multi-VPC Design:**
-
-- **VPC Main** (10.0.0.0/24): Production environment with ALB, Auto Scaling, RDS Multi-AZ
-- **VPC Branch** (10.1.0.0/24): Management environment with Bastion Host, Web Server 2  
-- **VPC On-Premise** (10.2.0.0/24): Hybrid cloud connectivity with Firewall and Local Instance
-
-**🔗 Network Connectivity:**
-
-- **VPC Peering**: Secure connection between VPC Main ↔ VPC Branch
-- **VPN Site-to-Site**: IPSec tunnel connecting to on-premise network
-- **Internet Gateway**: Public access via Application Load Balancer
-
-**📊 Monitoring & Management:**
-
-- **CloudWatch**: Centralized monitoring for all EC2 instances  
-- **SNS**: Automated notifications and alerting system
-- **Admin Console**: Unified management interface
-
-### Main Components
-
-#### 1. VPC Main (us-east-1a/1b) - Production Environment
-
-**us-east-1a (Availability Zone A):**
-
-- **Public Subnet (10.0.0.0/24)**:
-  - **NAT Gateway**: Internet access for private subnets
-  
-- **Private Subnet (10.0.1.0/24)**:
-  - **Web Instance (EC2)**: Apache + PHP application server with dedicated Security Group
-  - **RDS DB**: MySQL 8.0 database with dedicated Security Group
-  - **Elastic File System (EFS)**: Shared storage
-
-**us-east-1b (Availability Zone B):**
-
-- **Public Subnet (10.0.2.0/24)**:
-  - **Bastion Host (EC2)**: Secure SSH access point for private instances
-  
-- **Private Subnet (10.0.3.0/24)**:
-  - **Web Instance (EC2)**: In Auto Scaling Group
-  - **RDS DB**: Multi-AZ standby database
-  - **Elastic File System (EFS)**: Cross-AZ shared storage
-
-**Load Balancing:**
-
-- **Application Load Balancer (ALB)**: Distributes traffic to Auto Scaling Group Web Instances
-
-#### 2. VPC Branch (us-east-1c) - Management Environment
-
-**Public Subnet (10.1.0.0/24)**:
-
-- **Bastion Host**: Secure SSH access point
-- **Web Server 2**: Additional web server instance
-
-**Private Subnet (10.1.1.0/24)**:
-
-- **RDS DB**: Additional database instance  
-- **Elastic File System (EFS)**: Shared storage
-
-**VPC Peering Connection**: Connection to VPC Main
-
-#### 3. VPC On-Premise (10.2.0.0/24) - Hybrid Cloud
-
-**On-Premise Components:**
-
-- **Firewall**: Network security appliance
-- **Local Instance**: On-premise servers
-- **All EC2**: Hybrid compute resources
-
-#### 4. Network Connectivity
-
-**VPC Peering:**
-
-- Connects VPC Main ↔ VPC Branch
-- Enables cross-VPC communication
-- Private network routing between regions
-
-**VPN Site-to-Site:**
-
-- IPSec tunnel to on-premise network
-- StrongSwan VPN gateway
-- Hybrid cloud connectivity
-
-#### 5. Monitoring & Management Layer
-
-**Centralized Monitoring:**
-
-- **All EC2 Instances**: Comprehensive instance monitoring
-- **CloudWatch**: Metrics collection and analysis
-- **SNS**: Automated notifications and alerts
-- **Admin Management**: Centralized administration console
-
-## 🌐 Network Topology Summary
-
-### VPC & Subnet Layout
-
-| VPC | CIDR | Region/AZ | Purpose | Components |
-|-----|------|-----------|---------|------------|
-| **VPC Main** | us-east-1a: 10.0.0.0/24 (pub) + 10.0.1.0/24 (pri) | us-east-1a | Production AZ-A | NAT Gateway, Web+RDS+EFS |
-| **VPC Main** | us-east-1b: 10.0.2.0/24 (pub) + 10.0.3.0/24 (pri) | us-east-1b | Production AZ-B | Bastion Host, Web+RDS+EFS (Auto Scaling) |
-| **VPC Branch** | 10.1.0.0/24 (pub) + 10.1.1.0/24 (pri) | us-east-1c | Management | Bastion Host, Web Server 2, RDS, EFS |
-| **VPC On-Premise** | 10.2.0.0/24 | Hybrid | Enterprise | Firewall, Local Instance, EC2 |
-
-### Connectivity Matrix
-
-```text
-┌─────────────────┬─────────────┬─────────────┬─────────────────┐
-│ From \ To       │ VPC Main    │ VPC Branch  │ VPC On-Premise  │
-├─────────────────┼─────────────┼─────────────┼─────────────────┤
-│ VPC Main        │ ✅ Native   │ ✅ Peering  │ ✅ VPN S2S      │
-│ VPC Branch      │ ✅ Peering  │ ✅ Native   │ ✅ VPN S2S      │  
-│ VPC On-Premise  │ ✅ VPN S2S  │ ✅ VPN S2S  │ ✅ Native       │
-│ Internet        │ ✅ IGW      │ ✅ IGW      │ ❌ Private      │
-└─────────────────┴─────────────┴─────────────┴─────────────────┘
-```
-
-### Security Boundaries
-
-- **Public Access**: Internet → ALB (VPC Main) only  
-- **Management Access**: Internet → Bastion Host (VPC Branch)
-- **Cross-VPC**: Controlled via Security Groups + NACLs
-- **Hybrid Access**: Encrypted VPN tunnel to on-premise
-- **Database Access**: Private subnets only, no direct internet access
-
-## 🚀 Deployment Details
-
-### 🏢 Overall Solution
-
-**3-VPC Architecture:**
-
-- **VPC-Main** (us-east-1a/1b): Serves customers with main web system
-- **VPC-Branch** (us-east-1c): Serves Dev/Admin team with auxiliary Web Server
-- **VPC-On-Premise**: Simulates internal infrastructure, connected via VPN site-to-site
-
-### 🏗️ System Layers
-
-#### Network Layer
-
-- Create separate VPCs for each environment
-- Connect VPCs via VPC Peering and VPN site-to-site
-- Public Subnet (ALB, NAT Gateway, Bastion) + Private Subnet (Web, DB, EFS)
-
-#### Compute Layer  
-
-- EC2 Auto Scaling Group automatically scales based on actual load
-- Application Load Balancer distributes traffic, improving performance
-
-#### Database Layer
-
-- Amazon RDS Multi-AZ ensures high availability
-- Recovery capability when one AZ encounters issues
-
-#### Storage Layer
-
-- Amazon EFS: Shared file storage, mountable from multiple EC2s across different AZs
-- Automatically scales capacity, not bound to a single instance
-
-#### Monitoring & Notification
-
-- CloudWatch monitors CPU, RAM, network traffic
-- SNS sends automatic alerts to admins during incidents
-
-### 🚀 Features and Demos
-
-### 🌐 Web Application Features
-
-The application provides demo and monitoring functions:
-
-- **🎯 Check IP**: Display IP address information (public/private) of EC2 instance
-- **📊 EC2 Metadata**: Retrieve and display EC2 instance metadata
-- **⚡ Load Testing**: Tools to check performance and create synthetic load
-- **💾 RDS Integration**: Demo connection, read/write data with Amazon RDS
-- **📁 EFS Management**: Demo shared file storage and file operations
-
-### 📊 Monitoring & Analytics
-
-- **System Metrics**: CPU, Memory, Network utilization
-- **Application Performance**: Response time, throughput
-- **Database Performance**: Connection pool, query performance
-- **Storage Metrics**: EFS throughput, I/O operations
-
-### 🎯 Learning Objectives Demo
-
-- **High Availability**: Failover testing between AZs
-- **Scalability**: Auto scaling demonstration
-- **Security**: Network isolation and access control
-- **Cost Optimization**: Resource utilization analysis
-
-## 🛠️ Installation and Deployment
-
-### 1. Infrastructure Deployment
-
-#### Web Server EC2
-
-```bash
-# Install Apache, PHP and dependencies
-dnf update -y
-dnf install -y httpd wget php-fpm php-mysqli php-json php php-devel
-dnf install -y mariadb105-server
-
-# Clone source code from repository
-git clone https://github.com/phuocan803/aws-challenge-2025.git /tmp/awschallenge 
-cp -r /tmp/awschallenge/websever-ec2/* /var/www/html/
-
-# Start Apache
-systemctl enable httpd
-systemctl start httpd
-```
-
-#### Bastion Host EC2
-
-```bash
-# Install AWS CLI v2
-curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-./aws/install
-```
-
-#### EFS Mount
-
-```bash
-# Install EFS utilities
-yum install -y amazon-efs-utils telnet
-
-# Mount EFS filesystem
-mkdir -p /mnt/efs
-mount -t efs -o tls fs-05e7f55f7dd5a742a:/ /mnt/efs
-
-# Add to fstab for automatic mount on boot
-echo "fs-05e7f55f7dd5a742a:/ /mnt/efs efs defaults,_netdev 0 0" >> /etc/fstab
-```
-
-### 2. Database Configuration
-
-#### RDS Configuration
-
-- **Endpoint**: `lab-db.ckhh8zhaxz31.us-east-1.rds.amazonaws.com`
-- **Database**: `lab`
-- **Username**: `main`
-- **Password**: `lab-password`
-
-#### Database Schema
-
-```sql
-CREATE TABLE address (
-    id INT(4) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    lastname VARCHAR(30),
-    firstname VARCHAR(30), 
-    phone VARCHAR(30),
-    email VARCHAR(30)
-);
-
-INSERT INTO address (lastname, firstname, phone, email) VALUES 
-    ("Johnson", "Roberto", "123-456-7890", "robertoj@someaddress.com"),
-    ("Doe", "Jane", "010-110-1101", "janed@someotheraddress.org");
-```
-
-### 3. VPN Connection Configuration
-
-#### StrongSwan Installation
-
-```bash
-# Install dependencies
-dnf install -y gcc gmp gmp-devel libpcap-devel libcurl-devel libcap-ng-devel pam-devel openssl-devel flex bison make wget tar
-
-# Download and build StrongSwan
-wget https://download.strongswan.org/strongswan-5.9.11.tar.gz
-tar xzf strongswan-5.9.11.tar.gz
-cd strongswan-5.9.11
-./configure --prefix=/usr --sysconfdir=/etc
-make -j$(nproc)
-make install
-```
-
-#### IPSec Configuration
-
-```bash
-# Configure IP forwarding
-sysctl -w net.ipv4.ip_forward=1
-sysctl -w net.ipv4.conf.all.accept_redirects=0
-sysctl -w net.ipv4.conf.all.send_redirects=0
-```
-
-## 🔧 Configuration
-
-### Database Connection
-
-Edit file `websever-ec2/rds.conf.php`:
-
-```php
-<?php 
-$RDS_URL = "lab-db.ckhh8zhaxz31.us-east-1.rds.amazonaws.com";
-$RDS_DB = "lab";
-$RDS_user = "main";
-$RDS_pwd = "lab-password";
-?>
-```
-
-### Security Groups
-
-- **Web Tier**: HTTP (80), HTTPS (443)
-- **Database Tier**: MySQL (3306) - from web servers only
-- **Bastion Host**: SSH (22)
-- **EFS**: NFS (2049)
-
-## 📊 Monitoring and Logging
-
-### CloudWatch Metrics
-
-- **EC2 Metrics**: CPU Utilization, Network I/O, Status Checks
-- **RDS Metrics**: DatabaseConnections, ReadLatency, WriteLatency
-- **EFS Metrics**: ClientConnections, DataReadIOBytes, TotalIOTime
-- **Custom Metrics**: Application response time, user sessions
-
-### Logging Strategy
-
-- **System Logs**: `/var/log/messages`, `/var/log/httpd/`
-- **Application Logs**: `/var/www/html/logs/`
-- **Database Logs**: RDS error logs, slow query logs
-- **VPN Logs**: StrongSwan connection logs
-
-### Alerting
-
-- CPU Utilization > 80% for 5 minutes
-- RDS Connection count > threshold
-- EFS Mount failures
-- VPN Connection status changes
-
-## 🔒 Security
-
-### Network Security
-
-**Multi-VPC Architecture:**
-
-- **VPC Main Isolation**: Production environment (10.0.0.0/24)
-- **VPC Branch Isolation**: Management environment (10.1.0.0/24)  
-- **VPC On-Premise**: Hybrid cloud integration (10.2.0.0/24)
-- **VPC Peering**: Secure cross-VPC communication
-- **Network Segmentation**: Public/private subnet segregation
-
-**Security Groups Configuration:**
-
-- **Web-SG (VPC Main)**: Port 80, 443 from ALB
-- **ALB-SG**: Port 80, 443 from Internet
-- **DB-SG**: Port 3306 from Web-SG only
-- **Bastion-SG (VPC Branch)**: Port 22 from specific IP ranges
-- **EFS-SG**: Port 2049 from Web instances
-- **Management-SG**: Internal communication for VPC Branch
-
-**Network ACLs:**
-
-- Default deny all with explicit allow rules
-- Separate NACLs for each subnet tier
-- Cross-VPC traffic restrictions
-
-### Access Control
-
-- **IAM Roles**: EC2 instances with least privilege policies
-- **Bastion Host**: Centralized SSH access point
-- **Key Management**: AWS Systems Manager Session Manager
-- **Database**: Master user with limited privileges
-
-### Data Protection
-
-- **Encryption at Rest**: EFS, EBS, RDS storage encryption
-- **Encryption in Transit**: TLS for web traffic, encrypted EFS mounts
-- **Backup Strategy**: RDS automated backups, EFS backup vault
-- **Secrets Management**: AWS Systems Manager Parameter Store
-
-## ⚡ Load Testing and Performance
-
-### Load Testing Tools
-
-Application integrates load testing tools to:
-
-- **CPU Stress Test**: Generate artificial CPU load
-- **Memory Usage Test**: Check memory utilization patterns  
-- **Database Connection Test**: Test connection pooling and query performance
-- **Network Throughput**: Measure network I/O
-
-### Auto Scaling Configuration
-
-```bash
-# Auto Scaling Policies
-aws autoscaling put-scaling-policy \
-    --auto-scaling-group-name web-asg \
-    --policy-name scale-up-policy \
-    --scaling-adjustment 1 \
-    --adjustment-type ChangeInCapacity
-
-# CloudWatch Alarms
-aws cloudwatch put-metric-alarm \
-    --alarm-name cpu-high \
-    --alarm-description "Scale up on high CPU" \
-    --metric-name CPUUtilization \
-    --namespace AWS/EC2 \
-    --statistic Average \
-    --period 300 \
-    --threshold 70.0 \
-    --comparison-operator GreaterThanThreshold
-```
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-#### 1. Web Server Connection Issues
-
-```bash
-# Check Apache status
-sudo systemctl status httpd
-
-# Check Security Group rules
-aws ec2 describe-security-groups --group-ids sg-xxxxxxxx
-
-# Test connectivity
-curl -I http://your-alb-dns-name/
-```
-
-#### 2. Database Connection Failures
-
-```bash
-# Test RDS connectivity from web server
-telnet lab-db.ckhh8zhaxz31.us-east-1.rds.amazonaws.com 3306
-
-# Check RDS parameter group
-aws rds describe-db-parameters --db-parameter-group-name default.mysql8.0
-```
-
-#### 3. EFS Mount Issues
-
-```bash
-# Check EFS mount
-sudo mount | grep efs
-
-# Test EFS connectivity
-aws efs describe-file-systems --file-system-id fs-05e7f55f7dd5a742a
-
-# Manual mount with debug
-sudo mount -t efs -o tls,_netdev fs-05e7f55f7dd5a742a:/ /mnt/efs
-```
-
-#### 4. VPC Peering Connection Issues
-
-```bash
-# Check VPC Peering status
-aws ec2 describe-vpc-peering-connections
-
-# Check Route Tables
-aws ec2 describe-route-tables --filters "Name=vpc-id,Values=vpc-xxxxxxxx"
-
-# Test connectivity between VPCs
-ping 10.1.0.x  # From VPC Main to VPC Branch
-ping 10.0.0.x  # From VPC Branch to VPC Main
-
-# Check Security Group rules for cross-VPC
-aws ec2 describe-security-groups --filters "Name=group-name,Values=cross-vpc-sg"
-```
-
-#### 5. Multi-VPC Networking Issues
-
-```bash
-# Check DNS resolution across VPCs
-nslookup internal-hostname.vpc-branch.local
-
-# Verify VPC Peering route propagation  
-aws ec2 describe-route-tables --route-table-ids rtb-xxxxxxxx
-
-# Test ALB health checks across AZs
-aws elbv2 describe-target-health --target-group-arn arn:aws:elasticloadbalancing:...
-
-# Check NAT Gateway routing
-aws ec2 describe-nat-gateways --filter "Name=vpc-id,Values=vpc-xxxxxxxx"
-```
-
-### Performance Optimization
-
-- **Web Server**: Apache MaxRequestWorkers tuning
-- **Database**: Query optimization, index tuning
-- **EFS**: General Purpose vs Max I/O performance modes
-- **Network**: Placement groups for low latency
-
-## ❓ FAQ
-
-**Q: Why can't I access the web application?**  
-A: Check Security Groups, NACL rules, and Route Tables. Ensure Internet Gateway is attached to VPC.
-
-**Q: RDS connection timeout?**  
-A: Confirm web servers and RDS are in the same DB Subnet Group. Check Security Group rules for port 3306.
-
-**Q: EFS mount is slow?**  
-A: Use EFS mount helper and enable encryption in transit. Check network performance.
-
-**Q: VPN not connecting?**  
-A: Verify pre-shared key, IP addresses, and routing configuration in ipsec.conf.
-
-**Q: Costs too high?**  
-A: Use t3.nano for bastion host, shut down RDS when not in use, and use scheduled scaling.
-
-## 📈 Project Evaluation
-
-### ✅ Advantages
-
-- **📈 Flexible scalability**: Auto Scaling automatically adjusts EC2 based on load
-- **⚙️ High availability**: RDS Multi-AZ and Load Balancer minimize downtime
-- **🔒 Good security**: VPC, Security Groups, and Bastion Host control access
-- **🛠️ Easy management**: EFS provides centralized storage, CloudWatch supports monitoring
-- **🌐 Hybrid connectivity**: VPN creates foundation for integrating on-premises with AWS
-
-### ⚠️ Challenges
-
-- **🔧 VPN site-to-site configuration is complex**, difficult to troubleshoot errors
-- **⚙️ Some steps require many manual operations** (creating AMI, mounting EFS)
-- **💰 Costs may increase** if scaling to large size
-- **🔍 VPN not fully operational** (Down status)
-
-### 💡 Improvement Suggestions
-
-- **🎆 Upgrade to Transit Gateway** when system has more VPCs
-- **🧩 Infrastructure as Code (IaC)** like Terraform/CloudFormation to automate deployment
-- **🚨 Activate CloudWatch Alarms + SNS** for close monitoring
-- **💾 Add automated backup mechanism** for RDS and EFS
-- **🔐 SSL/TLS certificates** for transmission channel security
-
-## 📝 Notes and Limitations
-
-### Current Status
-
-- ✅ **Web Tier**: Complete - Apache, PHP, Bootstrap UI
-- ✅ **Database Tier**: Complete - RDS MySQL Multi-AZ
-- ⚙️ **EFS Integration**: Developing - Basic mount complete
-- ✅ **VPN Connection**: Complete - StrongSwan IPSec tunnel
-- ⚙️ **Auto Scaling**: Developing - Manual scaling scripts ready
-- ⚙️ **Monitoring**: Developing - Basic CloudWatch integration
-
-### Known Limitations
-
-- EFS web interface not yet complete ("No idea =)))" placeholder)
-- Load balancer health checks need fine-tuning
-- CloudWatch dashboard not automatically created
-- SSL/TLS certificates not configured
-
-### Compatibility
-
-- **OS**: Amazon Linux 2023, CentOS 8+, Ubuntu 20.04+
-- **PHP**: Version 8.0+ (tested with 8.1)
-- **MySQL**: Version 8.0+
-- **Apache**: Version 2.4+
-- **AWS CLI**: Version 2.x required
-
-## 🏁 Conclusion
-
-The deployment of **hybrid cloud system on AWS** has successfully addressed the limitations of traditional on-premises infrastructure. The **AWS Challenge 2025** project has demonstrated feasibility in:
-
-### ✅ **Achievements:**
-
-- 🎯 **Ensuring high performance and availability** with RDS Multi-AZ and ALB
-- 📈 **Enabling flexible scaling on demand** with Auto Scaling Group
-- 🔐 **Maintaining good security and management** with VPC and Security Groups  
-- 🔗 **Creating hybrid cloud foundation** connecting AWS and on-premises
-- 📊 **Automated monitoring** with CloudWatch and SNS
-
-### 🚀 **Value Delivered:**
-
-- **For UiTiOt**: Practical solution for infrastructure modernization
-- **For students**: Hands-on experience with enterprise architecture
-- **For community**: Reference model for hybrid cloud migration
-
-### 🔮 **Future:**
-
-Despite some challenges like incomplete VPN configuration, this solution provides a **solid foundation** for UiTiOt to continue expanding and developing digital transformation services in the future.
-
-**📚 Main References:**
-
-- [GitHub Repository](https://github.com/phuocan803/aws-challenge-2025)
-- AWS Academy Cloud Foundations
-- Hoanglinhdigital – AWS Cloud for Beginner  
-- AWS Official Documentation
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push branch (`git push origin feature/AmazingFeature`)
-5. Create Pull Request
-
-## 📧 Contact
-
-- **Repository**: [aws-challenge-2025](https://github.com/phuocan803/aws-challenge-2025)
-- **Owner**: [@phuocan803](https://github.com/phuocan803)
+- **Build Hybrid Cloud Infrastructure**: Establish secure connectivity between AWS Cloud (VPC Main, VPC Branch) and On-Premises environments.
+- **High Availability & Scalability**: Implement EC2 Auto Scaling, Application Load Balancing, RDS Multi-AZ database replication, and EFS cross-AZ shared file storage.
+- **Security & Network Isolation**: Enforce multi-tier VPC subnets, Security Groups, Bastion host access, and encrypted IPSec VPN tunnels.
+- **Automated Monitoring & Alerting**: Configure CloudWatch alarms for CPU utilization and SNS topic subscriptions for immediate notifications.
+- **Standardized Web Stack**: Deploy Apache HTTP Server, PHP 8.x, and MySQL address book web application with metadata tracking and EFS file sharing.
 
 ---
 
-**AWS Challenge 2025 Project from AWS Cloud Training 2025 Course**
+## Technical Specifications
+
+| Component | Network / Specification | Details & Configuration |
+|-----------|------------------------|-------------------------|
+| **VPC Main (AZ-1a)** | Public: 10.0.0.0/24<br>Private: 10.0.1.0/24 | NAT Gateway, Web Instance 1, RDS Primary, EFS Mount |
+| **VPC Main (AZ-1b)** | Public: 10.0.2.0/24<br>Private: 10.0.3.0/24 | Bastion Host, Web Auto Scaling Group, RDS Standby, EFS Mount |
+| **VPC Branch (AZ-1c)** | Public: 10.1.0.0/24<br>Private: 10.1.1.0/24 | Management environment, Bastion Host, Web Server 2, RDS |
+| **VPC On-Premise** | 10.2.0.0/24 | StrongSwan IPSec Customer Gateway, Local Servers |
+| **EC2 Web Servers** | t3.micro | Amazon Linux 2023, Apache 2.4, PHP 8.x |
+| **EC2 Bastion Hosts** | t3.nano | Amazon Linux 2023, SSH Access Point |
+| **RDS Multi-AZ** | db.t3.micro | MySQL 8.0, Primary (us-east-1a) + Standby (us-east-1b) |
+| **Amazon EFS** | Standard Cross-AZ | Shared file storage mounted at `/mnt/efs` across all instances |
+| **Application Load Balancer** | Internet-Facing | Distributes web traffic to Auto Scaling Group target instances |
+| **Auto Scaling Group** | 2-6 Instances | Target tracking policy based on 50% CPU utilization threshold |
+| **VPC Peering** | Peering Connection | Direct route between VPC Main (10.0.0.0/16) ↔ VPC Branch (10.1.0.0/16) |
+| **Site-to-Site VPN** | StrongSwan IPSec | Tunnel connecting On-Premise (10.2.0.0/16) to AWS Subnets |
+
+---
+
+## Repository Structure
+
+```text
+awschallenge2025/
+├── images/                         # Architecture diagrams and screenshot assets
+│   └── aws-architecture-diagram.png # System topology overview diagram
+├── websever-ec2/                   # PHP Web Application source files
+│   ├── css/                       # Bootstrap CSS and custom stylesheets
+│   ├── js/                        # JavaScript libraries (jQuery, Bootstrap)
+│   ├── img/                       # Brand graphics and icons
+│   ├── fonts/                     # Font icon sets
+│   ├── sql/                       # Database schema and sample data SQL scripts
+│   │   ├── addressbook.sql
+│   │   └── customer-information-uitiot.sql
+│   ├── aws-helper.php             # AWS IMDSv2 metadata helper script
+│   ├── checkip.php                # IP address verification page
+│   ├── ec2.php                    # EC2 metadata and metrics display
+│   ├── efs.php                    # EFS shared storage interface & test suite
+│   ├── load.php                   # CPU stress generator for Auto Scaling test
+│   ├── index.php                  # Main dashboard portal
+│   ├── menu.php                   # Global navigation bar component
+│   ├── rds.php                    # RDS database configuration & viewer
+│   ├── rds-config.php             # RDS credentials setup form
+│   ├── rds-read-data.php          # Contact data management interface
+│   ├── rds-write-config.php       # RDS connection handler & schema installer
+│   └── style.css                  # Custom styling overrides
+├── enable-httpd-service.txt        # Shell script to enable Apache service
+├── rds-main.txt                    # RDS connection reference template
+├── setup-mount-efs.txt             # EFS client installation and mount script
+├── setup-vpn.txt                   # StrongSwan IPSec VPN installation & config
+├── userdata-bastion-host-ec2.txt   # EC2 UserData initialization for Bastion host
+└── userdata-websever-ec2.txt       # EC2 UserData initialization for Web server
+```
+
+---
+
+## System Architecture
+
+### Multi-VPC Network Architecture
+
+1. **VPC Main (10.0.0.0/16)**: Production tier hosting internet-facing Application Load Balancers, Web Auto Scaling Group in private subnets, Multi-AZ MySQL RDS, and shared EFS storage.
+2. **VPC Branch (10.1.0.0/16)**: Auxiliary management environment hosting secondary Web and RDS instances, connected via VPC Peering.
+3. **VPC On-Premise (10.2.0.0/16)**: Simulated corporate datacenter running a StrongSwan IPSec Customer Gateway for hybrid network traffic.
+
+### Storage & Database Architecture
+
+- **Amazon RDS Multi-AZ**: Synchronous database replication between Availability Zones us-east-1a (Primary) and us-east-1b (Standby) with automatic failover capabilities.
+- **Amazon EFS**: NFSv4 shared storage accessible across all Availability Zones, enabling synchronized file sharing between Auto Scaling EC2 instances.
+
+---
+
+## Deployment & Setup Guide
+
+### 1. Web Server EC2 Setup (UserData)
+
+To automatically provision Apache, PHP, and the application on an Amazon Linux 2023 instance, provide `userdata-websever-ec2.txt` during EC2 launch:
+
+```bash
+#!/bin/bash
+dnf update -y
+dnf install -y httpd wget php-fpm php-mysqli php-json php php-devel mariadb105-server git
+
+systemctl enable httpd
+systemctl start httpd
+
+cd /var/www/html
+git clone https://github.com/phuocan803/awschallenge2025.git /tmp/awschallenge
+cp -r /tmp/awschallenge/websever-ec2/* /var/www/html/
+rm -rf /tmp/awschallenge
+
+chown -R apache:apache /var/www/html
+chmod 666 /var/www/html/rds.conf.php
+```
+
+### 2. Mounting Amazon EFS Storage
+
+Execute `setup-mount-efs.txt` on web server instances to mount shared storage at `/mnt/efs`:
+
+```bash
+sudo yum install -y amazon-efs-utils
+sudo mkdir -p /mnt/efs
+sudo chmod 777 /mnt/efs
+
+EFS_ID="fs-05e7f55f7dd5a742a"
+sudo mount -t efs -o tls ${EFS_ID}:/ /mnt/efs
+
+# Configure automatic mount on system startup
+echo "${EFS_ID}:/ /mnt/efs efs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
+```
+
+### 3. Database Initial Setup (RDS)
+
+1. Open the application dashboard in your web browser.
+2. Navigate to **RDS Database**.
+3. Input your RDS endpoint (`lab-db.xxxxxx.us-east-1.rds.amazonaws.com`), database name (`lab`), username (`main`), and password (`lab-password`).
+4. Click **Connect & Initialize Schema**. The application automatically initializes the database tables using `sql/customer-information-uitiot.sql` and saves credentials to `rds.conf.php`.
+
+### 4. Site-to-Site VPN Configuration (StrongSwan)
+
+Configure the On-Premise IPSec gateway using `setup-vpn.txt`:
+
+1. Install StrongSwan and enable IP forwarding in `/etc/sysctl.conf`:
+   ```text
+   net.ipv4.ip_forward = 1
+   net.ipv4.conf.all.accept_redirects = 0
+   net.ipv4.conf.all.send_redirects = 0
+   ```
+2. Configure IPsec connection in `/etc/ipsec.conf`:
+   ```text
+   conn Tunnel1
+       authby=secret
+       auto=start
+       left=%defaultroute
+       leftid=54.244.74.92
+       right=18.232.40.85
+       type=tunnel
+       ikelifetime=8h
+       keylife=1h
+       esp=aes128-sha1-modp1024
+       ike=aes128-sha1-modp1024
+       keyingtries=%forever
+       keyexchange=ike
+       leftsubnet=10.2.0.0/16
+       rightsubnet=10.1.0.0/16
+   ```
+3. Set the pre-shared key in `/etc/ipsec.secrets` and start the service:
+   ```bash
+   sudo ipsec restart
+   sudo ipsec statusall
+   ```
+
+---
+
+## Testing & Verification
+
+1. **Check IP**: Access `/checkip.php` to verify private instance routing and load balancing distribution.
+2. **EC2 Metadata**: Access `/ec2.php` to inspect instance IDs and availability zones via IMDSv2.
+3. **EFS Shared Storage**: Access `/efs.php` to submit shared notes and verify file synchronization across instances.
+4. **Auto Scaling Load Test**: Access `/load.php` to trigger CPU load and test CloudWatch scaling alarms.
+5. **RDS Multi-AZ**: Access `/rds.php` to create, edit, and delete contact entries in the MySQL cluster.
