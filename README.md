@@ -51,8 +51,19 @@
 
 ```text
 awschallenge2025/
+├── docs/                           # Official project documentation and certificates
+│   ├── aws-challenge-2025-requirements.pdf  # Official challenge specification document
+│   ├── aws-challenge-2025-report.pdf        # Detailed project solution report
+│   └── aws-challenge-2025-certificate.pdf   # Certificate of completion
 ├── images/                         # Architecture diagrams and screenshot assets
 │   └── aws-architecture-diagram.png # System topology overview diagram
+├── scripts/                        # Deployment & initialization shell scripts
+│   ├── enable-httpd-service.sh     # Service boot enable script
+│   ├── rds-main.conf               # RDS endpoint reference configuration
+│   ├── setup-mount-efs.sh          # EFS client mount script
+│   ├── setup-vpn.sh                # StrongSwan IPSec VPN setup script
+│   ├── userdata-bastion-host-ec2.sh# Bastion Host UserData script
+│   └── userdata-websever-ec2.sh    # Web Server UserData script
 ├── websever-ec2/                   # PHP Web Application source files
 │   ├── css/                       # Bootstrap CSS and custom stylesheets
 │   ├── js/                        # JavaScript libraries (jQuery, Bootstrap)
@@ -73,13 +84,23 @@ awschallenge2025/
 │   ├── rds-read-data.php          # Contact data management interface
 │   ├── rds-write-config.php       # RDS connection handler & schema installer
 │   └── style.css                  # Custom styling overrides
-├── enable-httpd-service.txt        # Shell script to enable Apache service
-├── rds-main.txt                    # RDS connection reference template
-├── setup-mount-efs.txt             # EFS client installation and mount script
-├── setup-vpn.txt                   # StrongSwan IPSec VPN installation & config
-├── userdata-bastion-host-ec2.txt   # EC2 UserData initialization for Bastion host
-└── userdata-websever-ec2.txt       # EC2 UserData initialization for Web server
+├── enable-httpd-service.txt        # Root setup script alias
+├── rds-main.txt                    # Root RDS reference template
+├── setup-mount-efs.txt             # Root EFS setup script alias
+├── setup-vpn.txt                   # Root VPN setup guide alias
+├── userdata-bastion-host-ec2.txt   # Root Bastion UserData alias
+└── userdata-websever-ec2.txt       # Root Web Server UserData alias
 ```
+
+---
+
+## Project Documentation & Reports
+
+The project repository includes official reference PDFs located under the `docs/` folder:
+
+- **[Requirements & Challenge Specification](docs/aws-challenge-2025-requirements.pdf)**: `docs/aws-challenge-2025-requirements.pdf` - Official problem statement and architecture requirements from UIT.
+- **[Final Implementation Report](docs/aws-challenge-2025-report.pdf)**: `docs/aws-challenge-2025-report.pdf` - Comprehensive project report detailing VPC setup, Auto Scaling, EFS, RDS Multi-AZ, and VPN configurations.
+- **[Certificate of Completion](docs/aws-challenge-2025-certificate.pdf)**: `docs/aws-challenge-2025-certificate.pdf` - Official course completion certificate.
 
 ---
 
@@ -102,7 +123,7 @@ awschallenge2025/
 
 ### 1. Web Server EC2 Setup (UserData)
 
-To automatically provision Apache, PHP, and the application on an Amazon Linux 2023 instance, provide `userdata-websever-ec2.txt` during EC2 launch:
+To automatically provision Apache, PHP, and the application on an Amazon Linux 2023 instance, provide `scripts/userdata-websever-ec2.sh` (or `userdata-websever-ec2.txt`) during EC2 launch:
 
 ```bash
 #!/bin/bash
@@ -123,7 +144,7 @@ chmod 666 /var/www/html/rds.conf.php
 
 ### 2. Mounting Amazon EFS Storage
 
-Execute `setup-mount-efs.txt` on web server instances to mount shared storage at `/mnt/efs`:
+Execute `scripts/setup-mount-efs.sh` on web server instances to mount shared storage at `/mnt/efs`:
 
 ```bash
 sudo yum install -y amazon-efs-utils
@@ -146,7 +167,7 @@ echo "${EFS_ID}:/ /mnt/efs efs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
 
 ### 4. Site-to-Site VPN Configuration (StrongSwan)
 
-Configure the On-Premise IPSec gateway using `setup-vpn.txt`:
+Configure the On-Premise IPSec gateway using `scripts/setup-vpn.sh`:
 
 1. Install StrongSwan and enable IP forwarding in `/etc/sysctl.conf`:
    ```text
