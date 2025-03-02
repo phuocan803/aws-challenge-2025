@@ -2,36 +2,34 @@
 
 ## Project Description
 
-**AWS Challenge 2025** is a hands-on enterprise cloud architecture project designed for **UiTiOt Communications Company**. The project builds a high-availability, scalable hybrid cloud infrastructure integrating AWS Cloud services with an on-premises network model.
+**AWS Challenge 2025** is an enterprise cloud architecture solution designed for **UiTiOt Communications Company** during the AWS Cloud Training course at the University of Information Technology (UIT). The project implements a high-availability, scalable hybrid cloud infrastructure integrating AWS Cloud services with an on-premises network model.
 
 ### Problem Context
 
 **UiTiOt's Legacy Infrastructure Challenges:**
 
-- **Capacity Constraints**: Legacy on-premises infrastructure cannot sustain traffic spikes during peak operational periods.
-- **Scaling Complexity**: Manual hardware provisioning introduces operational delays and increases downtime risk.
-- **High Operational Costs**: Substantial upfront capital expenditures without elastic resource usage.
-- **Single Point of Failure**: Lack of automated cross-AZ redundancy or failover mechanisms.
-- **Monitoring Gaps**: Absence of centralized metric collection, proactive health checks, and automated alert notifications.
+- **Capacity Constraints**: On-premises infrastructure could not handle traffic spikes during peak operational periods.
+- **Scaling Complexity**: Manual server provisioning introduced operational delays and increased downtime risk.
+- **High Hardware Costs**: Significant capital investment without flexible resource scaling.
+- **Single Point of Failure**: Lack of automated cross-AZ redundancy and failover mechanisms.
+- **Monitoring Gaps**: Absence of centralized metric collection, health checks, and automated alerting.
 
-**Hybrid Cloud Solution:** Migrate core web services and databases to AWS Cloud using a Multi-AZ deployment model with EC2 Auto Scaling, Application Load Balancers, Multi-AZ Amazon RDS, and cross-AZ Amazon EFS storage, connected to the on-premise infrastructure via an IPSec Site-to-Site VPN.
+**Hybrid Cloud Solution:** Migrate core web services and databases to AWS Cloud using a Multi-AZ deployment model with EC2 Auto Scaling, Application Load Balancers, Multi-AZ Amazon RDS, and cross-AZ Amazon EFS storage, connected to the on-premise datacenter via an IPSec Site-to-Site VPN.
 
 ### Project Objectives
 
-**Primary Technical Objectives:**
-
-- **Build Hybrid Cloud Infrastructure**: Establish secure connectivity between AWS Cloud (VPC Main, VPC Branch) and On-Premises environments.
-- **High Availability & Scalability**: Implement EC2 Auto Scaling, Application Load Balancing, RDS Multi-AZ database replication, and EFS cross-AZ shared file storage.
-- **Security & Network Isolation**: Enforce multi-tier VPC subnets, Security Groups, Bastion host access, and encrypted IPSec VPN tunnels.
-- **Automated Monitoring & Alerting**: Configure CloudWatch alarms for CPU utilization and SNS topic subscriptions for immediate notifications.
-- **Standardized Web Stack**: Deploy Apache HTTP Server, PHP 8.x, and MySQL address book web application with metadata tracking and EFS file sharing.
+- **Build Hybrid Cloud Infrastructure**: Establish secure connectivity between AWS Cloud (VPC Main, VPC Branch) and On-Premises networks.
+- **High Availability & Scalability**: Deploy EC2 Auto Scaling, Application Load Balancing, RDS Multi-AZ database replication, and EFS cross-AZ shared file storage.
+- **Security & Isolation**: Enforce multi-tier VPC subnets, Security Groups, Bastion host access points, and encrypted IPSec VPN tunnels.
+- **Automated Monitoring & Alerting**: Configure CloudWatch CPU utilization alarms and SNS topic subscriptions for real-time alerts.
+- **Standardized Web Application**: Deploy Apache HTTP Server, PHP 8.x, and MySQL address book application with IMDSv2 metadata tracking and EFS storage integration.
 
 ---
 
 ## Technical Specifications
 
-| Component | Network / Specification | Details & Configuration |
-|-----------|------------------------|-------------------------|
+| Component | Network / Specification | Configuration Details |
+|-----------|------------------------|-----------------------|
 | **VPC Main (AZ-1a)** | Public: 10.0.0.0/24<br>Private: 10.0.1.0/24 | NAT Gateway, Web Instance 1, RDS Primary, EFS Mount |
 | **VPC Main (AZ-1b)** | Public: 10.0.2.0/24<br>Private: 10.0.3.0/24 | Bastion Host, Web Auto Scaling Group, RDS Standby, EFS Mount |
 | **VPC Branch (AZ-1c)** | Public: 10.1.0.0/24<br>Private: 10.1.1.0/24 | Management environment, Bastion Host, Web Server 2, RDS |
@@ -51,13 +49,13 @@
 
 ```text
 awschallenge2025/
-├── docs/                           # Official project documentation and certificates
-│   ├── aws-challenge-2025-requirements.pdf  # Official challenge specification document
-│   ├── aws-challenge-2025-report.pdf        # Detailed project solution report
+├── docs/                           # Project documentation and certificates
+│   ├── aws-challenge-2025-requirements.pdf  # Challenge specification document
+│   ├── aws-challenge-2025-report.pdf        # Final implementation report
 │   └── aws-challenge-2025-certificate.pdf   # Certificate of completion
-├── images/                         # Architecture diagrams and screenshot assets
-│   └── aws-architecture-diagram.png # System topology overview diagram
-├── scripts/                        # Deployment & initialization shell scripts
+├── images/                         # Architecture diagrams and screenshots
+│   └── aws-architecture-diagram.png # System topology diagram
+├── scripts/                        # Deployment and setup scripts
 │   ├── enable-httpd-service.sh     # Service boot enable script
 │   ├── rds-main.conf               # RDS endpoint reference configuration
 │   ├── setup-mount-efs.sh          # EFS client mount script
@@ -67,7 +65,7 @@ awschallenge2025/
 ├── websever-ec2/                   # PHP Web Application source files
 │   ├── css/                       # Bootstrap CSS and custom stylesheets
 │   ├── js/                        # JavaScript libraries (jQuery, Bootstrap)
-│   ├── img/                       # Brand graphics and icons
+│   ├── img/                       # Brand graphics and assets
 │   ├── fonts/                     # Font icon sets
 │   ├── sql/                       # Database schema and sample data SQL scripts
 │   │   ├── addressbook.sql
@@ -94,13 +92,13 @@ awschallenge2025/
 
 ---
 
-## Project Documentation & Reports
+## Project Documentation & References
 
-The project repository includes official reference PDFs located under the `docs/` folder:
+Reference PDFs are located in the `docs/` directory:
 
-- **[Requirements & Challenge Specification](docs/aws-challenge-2025-requirements.pdf)**: `docs/aws-challenge-2025-requirements.pdf` - Official problem statement and architecture requirements from UIT.
-- **[Final Implementation Report](docs/aws-challenge-2025-report.pdf)**: `docs/aws-challenge-2025-report.pdf` - Comprehensive project report detailing VPC setup, Auto Scaling, EFS, RDS Multi-AZ, and VPN configurations.
-- **[Certificate of Completion](docs/aws-challenge-2025-certificate.pdf)**: `docs/aws-challenge-2025-certificate.pdf` - Official course completion certificate.
+- **[Challenge Specification](docs/aws-challenge-2025-requirements.pdf)**: `docs/aws-challenge-2025-requirements.pdf` - Problem statement and architectural requirements.
+- **[Final Implementation Report](docs/aws-challenge-2025-report.pdf)**: `docs/aws-challenge-2025-report.pdf` - Technical report detailing VPC, Auto Scaling, RDS Multi-AZ, EFS, and VPN configurations.
+- **[Certificate of Completion](docs/aws-challenge-2025-certificate.pdf)**: `docs/aws-challenge-2025-certificate.pdf` - Course completion certificate.
 
 ---
 
@@ -108,14 +106,14 @@ The project repository includes official reference PDFs located under the `docs/
 
 ### Multi-VPC Network Architecture
 
-1. **VPC Main (10.0.0.0/16)**: Production tier hosting internet-facing Application Load Balancers, Web Auto Scaling Group in private subnets, Multi-AZ MySQL RDS, and shared EFS storage.
-2. **VPC Branch (10.1.0.0/16)**: Auxiliary management environment hosting secondary Web and RDS instances, connected via VPC Peering.
-3. **VPC On-Premise (10.2.0.0/16)**: Simulated corporate datacenter running a StrongSwan IPSec Customer Gateway for hybrid network traffic.
+1. **VPC Main (10.0.0.0/16)**: Production environment hosting Application Load Balancers, Web Auto Scaling Group in private subnets, Multi-AZ MySQL RDS, and shared EFS storage.
+2. **VPC Branch (10.1.0.0/16)**: Management environment hosting secondary Web and RDS instances, connected via VPC Peering.
+3. **VPC On-Premise (10.2.0.0/16)**: Simulated corporate datacenter running a StrongSwan IPSec Customer Gateway for hybrid connectivity.
 
 ### Storage & Database Architecture
 
-- **Amazon RDS Multi-AZ**: Synchronous database replication between Availability Zones us-east-1a (Primary) and us-east-1b (Standby) with automatic failover capabilities.
-- **Amazon EFS**: NFSv4 shared storage accessible across all Availability Zones, enabling synchronized file sharing between Auto Scaling EC2 instances.
+- **Amazon RDS Multi-AZ**: Synchronous database replication between Availability Zones us-east-1a (Primary) and us-east-1b (Standby) with automatic failover.
+- **Amazon EFS**: NFSv4 shared storage accessible across Availability Zones, enabling synchronized file sharing between EC2 instances.
 
 ---
 
@@ -123,7 +121,7 @@ The project repository includes official reference PDFs located under the `docs/
 
 ### 1. Web Server EC2 Setup (UserData)
 
-To automatically provision Apache, PHP, and the application on an Amazon Linux 2023 instance, provide `scripts/userdata-websever-ec2.sh` (or `userdata-websever-ec2.txt`) during EC2 launch:
+Provide `scripts/userdata-websever-ec2.sh` (or `userdata-websever-ec2.txt`) during EC2 instance launch:
 
 ```bash
 #!/bin/bash
@@ -154,18 +152,18 @@ sudo chmod 777 /mnt/efs
 EFS_ID="fs-05e7f55f7dd5a742a"
 sudo mount -t efs -o tls ${EFS_ID}:/ /mnt/efs
 
-# Configure automatic mount on system startup
+# Configure automatic mount on system boot
 echo "${EFS_ID}:/ /mnt/efs efs defaults,_netdev 0 0" | sudo tee -a /etc/fstab
 ```
 
-### 3. Database Initial Setup (RDS)
+### 3. Database Setup (RDS)
 
-1. Open the application dashboard in your web browser.
+1. Access the web portal in your browser.
 2. Navigate to **RDS Database**.
 3. Input your RDS endpoint (`lab-db.xxxxxx.us-east-1.rds.amazonaws.com`), database name (`lab`), username (`main`), and password (`lab-password`).
-4. Click **Connect & Initialize Schema**. The application automatically initializes the database tables using `sql/customer-information-uitiot.sql` and saves credentials to `rds.conf.php`.
+4. Click **Connect & Initialize Schema**. The application initializes database tables using `sql/customer-information-uitiot.sql` and writes configuration to `rds.conf.php`.
 
-### 4. Site-to-Site VPN Configuration (StrongSwan)
+### 4. Site-to-Site VPN Setup (StrongSwan)
 
 Configure the On-Premise IPSec gateway using `scripts/setup-vpn.sh`:
 
@@ -175,7 +173,7 @@ Configure the On-Premise IPSec gateway using `scripts/setup-vpn.sh`:
    net.ipv4.conf.all.accept_redirects = 0
    net.ipv4.conf.all.send_redirects = 0
    ```
-2. Configure IPsec connection in `/etc/ipsec.conf`:
+2. Configure IPsec tunnel in `/etc/ipsec.conf`:
    ```text
    conn Tunnel1
        authby=secret
@@ -193,7 +191,7 @@ Configure the On-Premise IPSec gateway using `scripts/setup-vpn.sh`:
        leftsubnet=10.2.0.0/16
        rightsubnet=10.1.0.0/16
    ```
-3. Set the pre-shared key in `/etc/ipsec.secrets` and start the service:
+3. Set pre-shared key in `/etc/ipsec.secrets` and restart service:
    ```bash
    sudo ipsec restart
    sudo ipsec statusall
@@ -205,6 +203,6 @@ Configure the On-Premise IPSec gateway using `scripts/setup-vpn.sh`:
 
 1. **Check IP**: Access `/checkip.php` to verify private instance routing and load balancing distribution.
 2. **EC2 Metadata**: Access `/ec2.php` to inspect instance IDs and availability zones via IMDSv2.
-3. **EFS Shared Storage**: Access `/efs.php` to submit shared notes and verify file synchronization across instances.
+3. **EFS Shared Storage**: Access `/efs.php` to write shared notes and verify file synchronization across instances.
 4. **Auto Scaling Load Test**: Access `/load.php` to trigger CPU load and test CloudWatch scaling alarms.
-5. **RDS Multi-AZ**: Access `/rds.php` to create, edit, and delete contact entries in the MySQL cluster.
+5. **RDS Multi-AZ**: Access `/rds.php` to manage contact entries in the MySQL cluster.
