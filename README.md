@@ -104,6 +104,8 @@ Reference PDFs are located in the `docs/` directory:
 
 ## System Architecture
 
+![AWS Architecture Diagram](images/aws-architecture-diagram.png)
+
 ### Multi-VPC Network Architecture
 
 1. **VPC Main (10.0.0.0/16)**: Production environment hosting Application Load Balancers, Web Auto Scaling Group in private subnets, Multi-AZ MySQL RDS, and shared EFS storage.
